@@ -1,0 +1,112 @@
+body {
+    margin: 0;
+    font-family: 'Roboto', sans-serif;
+    background-color: #fafbfd;
+  }
+  
+  .onboarding-v01 {
+    position: relative;
+    height: 100vh;
+    width: 100%;
+    background-color: #fafbfd;
+    overflow: hidden;
+    text-align: center;
+  }
+  
+  .bg-wave {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.2;
+    mix-blend-mode: saturation;
+    z-index: -1;
+  }
+  
+  /* Welcome / Logo */
+  .welcome {
+    padding-top: 100px;
+    color: white;
+    background: linear-gradient(180deg, #de7c7d, #cc2b52 21.9%, #af1740 48.31%, #740938);
+    border-radius: 0 0 30px 30px;
+    padding-bottom: 80px;
+  }
+  
+  .logo-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 20px;
+  }
+  
+  .raamenkuu {
+    font-family: 'JAPAN RAMEN', sans-serif;
+    font-size: 44px;
+    color: white;
+    text-shadow: 2px 0 0 #000, 0 2px 0 #000, -2px 0 0 #000, 0 -2px 0 #000;
+    margin: 0;
+  }
+  
+  .logo-underline {
+    width: 240px;
+    margin-bottom: 0px; /* kurangi jarak ke subtext */
+  }
+  
+  
+  .subtext {
+    font-family: 'Roboto', sans-serif;
+    font-size: 16px;
+    font-weight: 300;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+    margin-top: -30px; /* dinaikkan sedikit */
+    margin-bottom: 0;
+  }
+  
+  
+  
+  /* Slider */
+  .slider {
+    display: flex;
+    justify-content: center;
+    margin-top: 30px;
+    gap: 10px;
+  }
+  
+  .dot {
+    width: 28px;
+    height: 4px;
+    background-color: #616a7d;
+    opacity: 0.23;
+    border-radius: 2px;
+  }
+  
+  .dot.active {
+    opacity: 1;
+  }
+  
+  /* Get Started Button */
+  .get-started {
+    margin-top: 40px;
+    display: flex;
+    justify-content: center;
+  }
+  
+  .btn-started {
+    display: flex;
+    align-items: center;
+    background-color: #740938;
+    border-radius: 20px;
+    padding: 20px 40px;
+    color: #fafbfd;
+    font-size: 16px;
+    font-family: 'Manrope', sans-serif;
+    text-decoration: none;
+    gap: 10px;
+  }
+  
+  .arrow-icon {
+    width: 20px;
+  }
+  

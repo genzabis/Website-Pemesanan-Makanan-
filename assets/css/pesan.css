@@ -1,0 +1,505 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@600&display=swap');
+/* Tambahkan font lain yang Anda gunakan dari Halaman1 atau Spesial jika masih ada */
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JAPAN+RAMEN:wght@400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Staatliches:wght@400&display=swap');
+
+
+/* --- GLOBAL RESET / BASE STYLES --- */
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%; /* Penting untuk mengambil tinggi viewport */
+    font-family: 'DM Sans', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: #f0f2f5; /* Latar belakang di luar chatbox desktop */
+    overflow-x: hidden; /* Mencegah scroll horizontal */
+    box-sizing: border-box;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+/* --- CHAT CONTAINER (Menggantikan .app-container) --- */
+.chat-container {
+    /* Default untuk mobile, akan berubah di desktop */
+    width: 100%;
+    height: 100%; /* Mengisi 100% tinggi body/html di mobile */
+    min-height: 100dvh; /* Untuk perangkat mobile modern yang memperhitungkan bilah UI */
+    position: relative;
+    background-color: #f8f9fb; /* Latar belakang aplikasi chat */
+    overflow: hidden; /* Konten di dalamnya tidak meluber */
+    display: flex;
+    flex-direction: column; /* Tata letak vertikal: Header - Konten - Footer */
+    box-sizing: border-box;
+}
+
+/* --- HEADER PESAN --- */
+.chat-header {
+    background-color: #740938;
+    padding: 20px;
+    padding-bottom: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #fff;
+    font-family: 'Poppins', sans-serif;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    z-index: 10;
+    flex-shrink: 0; /* Penting: agar header tidak mengecil */
+    /* Padding-top untuk safe-area-inset-top (notch) */
+    padding-top: calc(20px + env(safe-area-inset-top, 0px));
+}
+
+.header-title {
+    font-size: 20px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-grow: 1;
+    padding-right: 10px;
+}
+
+.header-actions {
+    display: flex;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.header-icon-wrapper {
+    width: 35px;
+    height: 35px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    border-radius: 50%;
+    overflow: hidden;
+}
+
+.header-icon-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    backdrop-filter: blur(5px);
+    background: radial-gradient(50% 50% at 50% 50%, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0));
+    box-shadow: 0px 1px 3px rgba(0, 0, 0, 0.1);
+    z-index: 1;
+}
+
+.header-icon {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+    filter: brightness(0) invert(1);
+    z-index: 3;
+}
+
+
+/* --- FILTER/TAB CHAT --- */
+.chat-filters {
+    display: flex;
+    justify-content: space-around;
+    padding: 10px 20px;
+    background-color: #f8f9fb;
+    border-bottom: 1px solid #eee;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: #616a7d;
+    z-index: 5;
+    flex-wrap: wrap;
+    gap: 5px;
+    flex-shrink: 0;
+    position: sticky; /* Membuat filter sticky di mobile */
+    top: calc(75px + env(safe-area-inset-top, 0px)); /* Posisi sticky di bawah header mobile */
+    /* Akan di-override di desktop media query */
+}
+
+.filter-item {
+    padding: 8px 12px;
+    cursor: pointer;
+    border-radius: 20px;
+    transition: background-color 0.2s ease, color 0.2s ease;
+    flex-basis: auto;
+    white-space: nowrap;
+}
+
+.filter-item.active {
+    background-color: #740938;
+    color: #fff;
+}
+
+.filter-item:hover:not(.active) {
+    background-color: #f0f2f5;
+}
+
+/* --- DAFTAR CHAT --- */
+.chat-list {
+    flex-grow: 1; /* Biarkan daftar chat mengisi sisa ruang vertikal */
+    overflow-y: auto; /* Aktifkan scroll untuk daftar chat */
+    -webkit-overflow-scrolling: touch;
+    padding: 0px 20px; /* Padding samping untuk item chat */
+    background-color: #fff;
+    /* Padding bottom akan ditambahkan di media query mobile */
+}
+
+.chat-item {
+    display: flex;
+    align-items: center;
+    padding: 15px 0; /* Padding vertikal, padding samping dari parent */
+    border-bottom: 1px solid #f0f2f5; /* Garis pemisah antar chat */
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.chat-item:hover {
+    background-color: #fdfdfe;
+}
+
+.chat-item:last-child {
+    border-bottom: none; /* Hilangkan garis di item terakhir */
+}
+
+.chat-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    overflow: hidden;
+    margin-right: 15px;
+    flex-shrink: 0; /* Jangan biarkan avatar mengecil */
+    background-color: #e0e2ee;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.chat-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.chat-content {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-width: 0; /* Penting agar ellipsis berfungsi dengan baik dalam flex item */
+}
+
+.chat-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 5px;
+}
+
+.chat-name {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: #333;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-grow: 1;
+}
+
+.chat-time {
+    font-size: 12px;
+    color: #999;
+    flex-shrink: 0;
+    margin-left: 10px;
+}
+
+.chat-preview {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    color: #616a7d;
+}
+
+.chat-preview p {
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-grow: 1;
+    line-height: 1.4;
+}
+
+.unread-badge {
+    background-color: #740938;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    border-radius: 10px;
+    padding: 2px 7px;
+    min-width: 15px;
+    text-align: center;
+    margin-left: 10px;
+    flex-shrink: 0;
+}
+
+.chat-item.unread .chat-name,
+.chat-item.unread .chat-preview p {
+    font-weight: 700;
+    color: #333;
+}
+
+
+/* --- BOTTOM NAVIGATION (Hanya untuk Mobile) --- */
+.bottom-navigation-wrapper {
+    /* Default: display flex (untuk mobile), akan display: none di desktop */
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: auto;
+    z-index: 1000;
+    display: flex; /* Tampil di mobile */
+    justify-content: center;
+    align-items: flex-end;
+    box-sizing: border-box;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background-color: #f8f9fb;
+    box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.05);
+    flex-shrink: 0;
+}
+
+.bottom-navigation-bar {
+    width: 359px;
+    max-width: calc(100% - 32px);
+    height: 70px;
+    border-radius: 16px;
+    background-color: #fff;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 8px;
+    box-sizing: border-box;
+}
+
+.navigasi {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-around;
+    font-size: 11px;
+    color: #64748b;
+    font-family: 'DM Sans', sans-serif;
+}
+
+.nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    text-align: center;
+    padding: 5px 0;
+    text-decoration: none;
+    color: inherit;
+    transition: color 0.3s ease;
+}
+
+.iconview {
+    width: 24px;
+    height: 24px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease;
+}
+
+.iconview img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: brightness(0) invert(30%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(80%) contrast(100%);
+    transition: filter 0.3s ease;
+}
+
+.nav-item.active .title {
+    color: #740938;
+    font-weight: 700;
+}
+
+.nav-item.active .iconview img {
+    filter: brightness(0) saturate(100%) invert(20%) sepia(85%) saturate(7000%) hue-rotate(330deg) brightness(100%) contrast(100%);
+}
+
+.badge-dot {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    border-radius: 50%;
+    background-color: #740938;
+    width: 6px;
+    height: 6px;
+    box-sizing: border-box;
+    z-index: 5;
+}
+
+.badge-number {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    border-radius: 50%;
+    background-color: #740938;
+    color: #fff;
+    font-size: 9px;
+    min-width: 16px;
+    height: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0px 2px;
+    line-height: 1;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+    z-index: 5;
+}
+
+
+/* --- RESPONSIVE MEDIA QUERIES --- */
+
+/* MOBILE LAYOUT (Default, max-width 767px) */
+@media (max-width: 767px) {
+    body {
+        /* Untuk mobile, body tidak perlu flexbox untuk centring */
+        display: block;
+        padding: 0;
+    }
+
+    .chat-container {
+        width: 100%;
+        height: 100%; /* Mengisi 100% tinggi body/html */
+        min-height: 100dvh;
+        border-radius: 0; /* Hilangkan sudut di mobile */
+        box-shadow: none; /* Hilangkan bayangan di mobile */
+    }
+
+    /* Bottom navigation tetap tampil di mobile (default display: flex) */
+    .bottom-navigation-wrapper {
+        display: flex;
+    }
+
+    .chat-list {
+        /* Penting: Padding bottom untuk navigasi bawah di mobile */
+        padding-bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+
+/* DESKTOP/TABLET LAYOUT (min-width 768px) */
+@media (min-width: 768px) {
+    body {
+        /* Di desktop, gunakan flexbox untuk memusatkan chat-container */
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background-color: #e9ecef; /* Latar belakang desktop yang lebih terang */
+        height: 100vh; /* Agar body mengambil tinggi penuh viewport */
+        padding: 20px; /* Beri sedikit padding di sekeliling chatbox */
+    }
+
+    .chat-container {
+        max-width: 768px; /* Lebar maksimum untuk chatbox di desktop */
+        width: 100%; /* Agar bisa menyesuaikan max-width */
+        height: calc(100vh - 40px); /* Tinggi chatbox (viewport height - padding body) */
+        min-height: 600px; /* Tinggi minimum agar tidak terlalu kecil */
+        border-radius: 15px; /* Sudut membulat untuk chatbox */
+        box-shadow: 0 0 25px rgba(0, 0, 0, 0.15); /* Bayangan untuk chatbox */
+        /* Hilangkan padding-top dari env() karena tidak ada notch di desktop */
+        padding-top: 0;
+    }
+
+    .chat-header {
+        /* Sesuaikan padding header untuk desktop */
+        padding: 25px 30px;
+        padding-top: 25px; /* Hapus padding-top yang bergantung pada safe-area-inset */
+    }
+
+    .header-title {
+        font-size: 24px;
+    }
+
+    .header-icon-wrapper {
+        width: 40px;
+        height: 40px;
+    }
+
+    .header-icon {
+        width: 20px;
+        height: 20px;
+    }
+
+    .chat-filters {
+        padding: 15px 30px; /* Padding filter yang lebih besar */
+        position: static; /* Tidak sticky di desktop */
+        border-bottom: 1px solid #e0e0e0;
+    }
+
+    .chat-list {
+        padding: 0px 30px; /* Padding samping yang lebih besar */
+        padding-bottom: 20px; /* Padding bottom di desktop */
+    }
+
+    .chat-item {
+        padding: 18px 0; /* Padding vertikal di desktop */
+    }
+
+    .chat-avatar {
+        width: 55px;
+        height: 55px;
+        margin-right: 20px;
+    }
+
+    .chat-name {
+        font-size: 17px;
+    }
+
+    .chat-preview p {
+        font-size: 15px;
+    }
+
+    .chat-time {
+        font-size: 13px;
+    }
+
+    .unread-badge {
+        font-size: 11px;
+        padding: 3px 8px;
+    }
+
+    /* Sembunyikan navigasi bawah di desktop */
+    .bottom-navigation-wrapper {
+        display: none;
+    }
+}
+
+/* Optional: Untuk layar yang sangat lebar (misal: ultra-wide monitors) */
+@media (min-width: 1200px) {
+    .chat-container {
+        max-width: 900px; /* Bisa lebih lebar lagi untuk pengalaman chat yang lebih luas */
+    }
+}

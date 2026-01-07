@@ -1,0 +1,105 @@
+body {
+    margin: 0;
+    font-family: 'Staatliches', sans-serif;
+    background: linear-gradient(180deg, #de7c7d, #cc2b52 21.9%, #af1740 48.31%, #740938);
+    color: white;
+}
+
+.container {
+    max-width: 428px;
+    margin: auto;
+    height: 926px;
+    background-image: url('assets/image/bg-pattern.png');
+    background-size: cover;
+    padding: 20px;
+    box-sizing: border-box;
+    position: relative;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+}
+
+.header img {
+    width: 30px;
+    height: 30px;
+}
+
+.container .title {
+    font-size: 25px;
+    font-weight: bold;
+    color: white;
+}
+
+.brand {
+    font-size: 18px;
+    font-family: 'Staatliches', sans-serif;
+    text-shadow: 1px 1px 2px black;
+    margin-top: 5px;
+}
+
+.profile-pic {
+    width: 120px;
+    height: 120px;
+    background-color: white;
+    border-radius: 50%;
+    margin: 30px auto 10px;
+}
+
+.username {
+    text-align: center;
+    font-size: 16px;
+    margin-bottom: 30px;
+}
+
+.profile-menu {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 20px;
+    border-radius: 25px;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+}
+
+.menu-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.menu-item:last-child {
+    border-bottom: none;
+}
+
+.logout-button {
+    background: #740938;
+    color: white;
+    border: none;
+    width: 100%;
+    padding: 14px;
+    margin-top: 30px;
+    border-radius: 20px;
+    font-size: 16px;
+    cursor: pointer;
+    font-family: 'Staatliches', sans-serif;
+}
+
+.logout-button:hover {
+    background: #5e062e;
+}
+.brand {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 60px; /* atur sesuai kebutuhan */
+  }
+  
+  .brand-logo {
+    height: 40px; /* ubah sesuai ukuran yang diinginkan */
+    object-fit: contain;
+  }
+  

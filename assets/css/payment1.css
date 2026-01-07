@@ -1,0 +1,414 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JAPAN+RAMEN:wght@400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Staatliches:wght@400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@600&display=swap');
+
+/* --- GLOBAL RESET / BASE STYLES --- */
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: 'DM Sans', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #2e2e3a; /* Latar belakang di luar ponsel simulasi */
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+/* --- APP CONTAINER (Simulasi Layar Ponsel) --- */
+.app-container {
+    width: 375px;
+    height: 812px;
+    position: relative;
+    background: linear-gradient(180deg, #de7c7d, #cc2b52 21.9%, #af1740 48.31%, #740938);
+    overflow: hidden; /* Konten di dalamnya tidak meluber dari bingkai ponsel */
+    border-radius: 20px;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column; /* Tata letak vertikal: Header - Konten - Footer */
+}
+
+/* --- BACKGROUND WAVE PATTERN --- */
+.wave-pattern-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.2;
+    mix-blend-mode: saturation;
+    z-index: 0;
+}
+
+/* --- HEADER --- */
+.app-header {
+    position: relative;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #fff;
+    z-index: 10;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 60px;
+}
+
+.header-icon-wrapper {
+    width: 40px;
+    height: 40px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    z-index: 2;
+}
+
+.header-icon-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    backdrop-filter: blur(10px);
+    border-radius: 50%;
+    background: radial-gradient(50% 50% at 50% 50%, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0));
+    box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.2);
+    z-index: 1;
+}
+
+.header-icon {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+    filter: brightness(0) invert(1);
+    z-index: 3;
+}
+
+.app-title-wrapper {
+    flex-grow: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0 10px;
+    z-index: 10;
+}
+
+.app-title {
+    font-family: 'Staatliches', cursive;
+    font-size: 28px;
+    letter-spacing: 1px;
+    line-height: 1;
+    text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.4);
+    white-space: nowrap;
+    color: #fff;
+    text-transform: uppercase;
+}
+
+/* --- MAIN CONTENT AREA FOR PAYMENT --- */
+.main-content {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    box-sizing: border-box;
+    z-index: 1;
+    overflow-y: auto; /* Aktifkan scroll jika kontennya panjang */
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 120px; /* Ruang untuk navigasi bawah yang fixed */
+    gap: 20px; /* Jarak antar section pembayaran */
+}
+
+.payment-section {
+    background-color: rgba(255, 255, 255, 0.9);
+    border-radius: 12px;
+    padding: 15px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.section-title {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: #333;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eee;
+}
+
+/* Order Summary Section */
+.order-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    color: #555;
+    font-size: 14px;
+}
+
+.order-item:last-of-type {
+    margin-bottom: 0;
+}
+
+.item-thumbnail {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-right: 10px;
+}
+
+.item-info {
+    flex-grow: 1;
+}
+
+.item-name {
+    font-weight: 500;
+    color: #333;
+}
+
+.item-quantity {
+    font-size: 12px;
+    color: #777;
+}
+
+.item-price {
+    font-weight: 700;
+    color: #cc2b52;
+}
+
+.order-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px dashed #ddd;
+    padding-top: 15px;
+    margin-top: 15px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #333;
+}
+
+.total-amount {
+    color: #cc2b52;
+    font-size: 18px;
+}
+
+
+/* Payment Method Section */
+.payment-option-group {
+    margin-bottom: 20px;
+    border-bottom: 1px solid #eee; /* Garis pemisah antar grup */
+    padding-bottom: 15px;
+}
+
+.payment-option-group:last-of-type {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.group-header {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: #cc2b52; /* Warna merah agar menonjol */
+    margin-bottom: 10px;
+    text-transform: uppercase;
+}
+
+.payment-option {
+    display: flex;
+    align-items: center;
+    padding: 10px 0;
+    cursor: pointer;
+    border-bottom: 1px dashed #f0f0f0; /* Garis putus-putus antar opsi */
+}
+
+.payment-option:last-of-type {
+    border-bottom: none;
+}
+
+.payment-option input[type="radio"] {
+    appearance: none; /* Sembunyikan radio button default */
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border: 2px solid #ccc;
+    border-radius: 50%;
+    margin-right: 15px;
+    position: relative;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.payment-option input[type="radio"]:checked {
+    border-color: #cc2b52; /* Warna border saat terpilih */
+}
+
+.payment-option input[type="radio"]:checked::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: #cc2b52; /* Warna isi saat terpilih */
+}
+
+
+.method-icon {
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+    margin-right: 15px;
+    flex-shrink: 0;
+}
+
+.method-name {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: #333;
+    flex-grow: 1;
+}
+
+/* Confirm Payment Button */
+.confirm-payment-button {
+    width: 100%;
+    padding: 15px;
+    background-color: #cc2b52; /* Warna merah konsisten */
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    transition: background-color 0.3s ease;
+    margin-top: 20px;
+}
+
+.confirm-payment-button:hover {
+    background-color: #af1740;
+}
+
+/* --- BOTTOM NAVIGATION (Sama seperti sebelumnya) --- */
+.bottom-navigation-wrapper {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 375px;
+    height: 94px;
+    z-index: 1000;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    box-sizing: border-box;
+}
+
+.bottom-navigation-bar {
+    width: 359px;
+    height: 70px;
+    border-radius: 16px;
+    background-color: #fff;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 8px;
+    box-sizing: border-box;
+}
+
+.navigasi {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-around;
+    font-size: 11px;
+    color: #64748b;
+    font-family: 'DM Sans', sans-serif;
+}
+
+.nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    text-align: center;
+    padding: 5px 0;
+    text-decoration: none;
+    color: inherit;
+}
+
+.iconview {
+    width: 24px;
+    height: 24px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.iconview img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: brightness(0) invert(30%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(80%) contrast(100%);
+}
+
+.nav-item.home .iconview img {
+    filter: brightness(0) invert(0%);
+}
+
+.nav-item.special .iconview img {
+    filter: brightness(0) saturate(100%) invert(20%) sepia(85%) saturate(7000%) hue-rotate(330deg) brightness(100%) contrast(100%);
+}
+
+.badge-dot {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    border-radius: 50%;
+    background-color: #ef4444;
+    width: 6px;
+    height: 6px;
+    box-sizing: border-box;
+}
+
+.badge-number {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    border-radius: 50%;
+    background-color: #ef4444;
+    color: #fff;
+    font-size: 9px;
+    min-width: 16px;
+    height: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0px 2px;
+    line-height: 1;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
