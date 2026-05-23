@@ -1,91 +1,287 @@
 <?php
-session_start();
-require 'config.php';
+require_once 'config/config.php';
 
+// If already logged in, redirect to home
+if (isLoggedIn()) {
+    header('Location: pages/home.php');
+    exit();
+}
+
+// Handle login form submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $email = trim($_POST['email']);
-    $password = $_POST['password'];
-
-    $stmt = $koneksi->prepare("SELECT * FROM users WHERE email = ? LIMIT 1");
-    $stmt->bind_param("s", $email);
-    $stmt->execute();
-    $result = $stmt->get_result();
-    $user = $result->fetch_assoc();
-
-    if ($user && password_verify($password, $user['password'])) {
-        $_SESSION['user_id'] = $user['id'];
-        $_SESSION['username'] = $user['username'];
-        header("Location: halaman1.php");
-        exit;
+    $email = sanitize($_POST['email'] ?? '');
+    $password = $_POST['password'] ?? '';
+    
+    if (empty($email) || empty($password)) {
+        $error = "Email dan password harus diisi!";
     } else {
-        $error = "Email atau password salah.";
+        try {
+            // Connect to database
+            $database = new Database();
+            $db = $database->getConnection();
+            
+            // Query user by email
+            $query = "SELECT id, username, email, password, role FROM users WHERE email = :email LIMIT 1";
+            $stmt = $db->prepare($query);
+            $stmt->bindParam(':email', $email);
+            $stmt->execute();
+            
+            if ($stmt->rowCount() > 0) {
+                $user = $stmt->fetch();
+                
+                // Verify password
+                if (password_verify($password, $user['password'])) {
+                    // Set session
+                    $_SESSION['user_id'] = $user['id'];
+                    $_SESSION['username'] = $user['username'];
+                    $_SESSION['email'] = $user['email'];
+                    $_SESSION['role'] = $user['role'];
+                    
+                    setFlashMessage('success', 'Login berhasil! Selamat datang, ' . $user['username'] . '.');
+                    
+                    // Redirect based on role
+                    if ($user['role'] === 'admin') {
+                        header('Location: admin/dashboard.php');
+                    } else {
+                        header('Location: pages/home.php');
+                    }
+                    exit();
+                } else {
+                    $error = "Email atau password salah!";
+                }
+            } else {
+                $error = "Email atau password salah!";
+            }
+        } catch (Exception $e) {
+            error_log("Login Error: " . $e->getMessage());
+            $error = "Terjadi kesalahan. Silakan coba lagi.";
+        }
     }
 }
 ?>
-
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RAAMENKUU </title>
-    <link rel="stylesheet" href="assets/css/login.css" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;700&display=swap">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JAPAN RAMEN:wght@400&display=swap">
+    <title>Login - RAMENKU</title>
+    
+    <!-- Bootstrap 5.3 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #740938;
+            --primary-light: #cc2b52;
+            --secondary: #ff6b6b;
+        }
+        
+        body {
+            font-family: 'Manrope', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .auth-container {
+            max-width: 450px;
+            width: 100%;
+            padding: 2rem;
+        }
+        
+        .auth-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .brand-name {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 1rem 0;
+            letter-spacing: 1px;
+        }
+        
+        .auth-card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        
+        .form-control {
+            padding: 0.875rem 1rem;
+            border-radius: 12px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 0.2rem rgba(116, 9, 56, 0.1);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border: none;
+            padding: 0.875rem;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(116, 9, 56, 0.3);
+        }
+        
+        .divider {
+            text-align: center;
+            margin: 1.5rem 0;
+            position: relative;
+        }
+        
+        .divider::before,
+        .divider::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 40%;
+            height: 1px;
+            background: #dee2e6;
+        }
+        
+        .divider::before { left: 0; }
+        .divider::after { right: 0; }
+        
+        .btn-social {
+            border: 2px solid #e9ecef;
+            padding: 0.75rem;
+            border-radius: 12px;
+            transition: all 0.3s;
+            background: white;
+        }
+        
+        .btn-social:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+        
+        .alert {
+            border-radius: 12px;
+            border: none;
+        }
+    </style>
 </head>
-
 <body>
-    <div class="background-pattern"></div>
-
-    <div class="welcome-section">
-        <div class="welcome-text">SELAMAT DATANG DI</div>
-        <div class="brand-name">RAAMENKUU</div>
-        <img class="brand-logo" src="assets/image/vektorhitam.svg" alt="Logo" style="width: 200px; margin: 10px 0;">
-        <div class="brand-tagline">Ramen Enak No 1 di Indonesia</div>
+    <div class="auth-container">
+        <!-- Header -->
+        <div class="auth-header">
+            <p class="text-muted mb-2">SELAMAT DATANG DI</p>
+            <h1 class="brand-name">RAMENKU</h1>
+            <p class="text-muted">Ramen Enak No 1 di Indonesia</p>
+        </div>
+        
+        <!-- Auth Card -->
+        <div class="auth-card">
+            <h3 class="mb-3">Sign In</h3>
+            <p class="text-muted mb-4">
+                Pengguna Baru? <a href="register.php" class="text-decoration-none fw-semibold" style="color: var(--primary);">Buat Akun</a>
+            </p>
+            
+            <!-- Error Alert -->
+            <?php if (isset($error)): ?>
+            <div class="alert alert-danger d-flex align-items-center" role="alert">
+                <i class="fas fa-exclamation-circle me-2"></i>
+                <div><?= $error ?></div>
+            </div>
+            <?php endif; ?>
+            
+            <!-- Login Form -->
+            <form method="POST" action="" id="loginForm">
+                <div class="mb-3">
+                    <input type="email" class="form-control" name="email" placeholder="Email" required>
+                </div>
+                <div class="mb-3">
+                    <input type="password" class="form-control" name="password" placeholder="Kata Sandi" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 mb-3">
+                    <i class="fas fa-sign-in-alt me-2"></i> Sign In
+                </button>
+            </form>
+            
+            <!-- Divider -->
+            <div class="divider">
+                <span class="bg-white px-3 text-muted">Atau</span>
+            </div>
+            
+            <!-- Social Login -->
+            <div class="row g-2">
+                <div class="col-6">
+                    <button class="btn btn-social w-100">
+                        <i class="fab fa-google text-danger"></i> Google
+                    </button>
+                </div>
+                <div class="col-6">
+                    <button class="btn btn-social w-100">
+                        <i class="fab fa-facebook text-primary"></i> Facebook
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Demo Credentials -->
+            <div class="alert alert-info mt-3" role="alert">
+                <small>
+                    <strong>Demo Login:</strong><br>
+                    User: user@gmail.com / user<br>
+                    Admin: admin@ramenku.com / admin
+                </small>
+            </div>
+        </div>
+        
+        <!-- Back to Home -->
+        <div class="text-center mt-3">
+            <a href="index.php" class="text-decoration-none text-muted">
+                <i class="fas fa-arrow-left me-2"></i> Kembali ke Beranda
+            </a>
+        </div>
     </div>
 
-    <div class="login-card">
-        <h1 class="login-title">Sign In</h1>
-
-        <?php if (isset($error)) echo "<div class='error-message'>$error</div>"; ?>
-
-        <div class="register-link">
-            <span>Pengguna Baru? </span>
-            <a href="daftar.php">Buat Akun</a>
-        </div>
-
-        <form method="POST">
-            <div class="input-group">
-                <input type="email" name="email" class="form-input" placeholder=" " required>
-                <label class="input-label">Email</label>
-            </div>
-
-            <div class="input-group">
-                <input type="password" name="password" class="form-input" placeholder=" " required>
-                <label class="input-label">Kata Sandi</label>
-            </div>
-
-            <button type="submit" class="submit-button">Sign In</button>
-        </form>
-
-        <div class="divider">
-            <span>Atau</span>
-        </div>
-
-        <div class="social-buttons">
-            <button type="button" class="social-button">
-                <img src="assets/image/google.svg" alt="Google">
-                <span>Google</span>
-            </button>
-
-            <button type="button" class="social-button">
-                <img src="assets/image/facebook.svg" alt="Facebook">
-                <span>Facebook</span>
-            </button>
-        </div>
-    </div>
+    <!-- Bootstrap 5.3 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Modern JavaScript ES6+ -->
+    <script>
+        // Form validation with modern JS
+        const loginForm = document.getElementById('loginForm');
+        
+        loginForm.addEventListener('submit', (e) => {
+            const email = loginForm.querySelector('[name="email"]').value;
+            const password = loginForm.querySelector('[name="password"]').value;
+            
+            if (!email || !password) {
+                e.preventDefault();
+                alert('Semua field harus diisi!');
+            }
+        });
+        
+        // Auto-hide alerts after 5 seconds
+        const alerts = document.querySelectorAll('.alert');
+        alerts.forEach(alert => {
+            setTimeout(() => {
+                alert.style.transition = 'opacity 0.5s';
+                alert.style.opacity = '0';
+                setTimeout(() => alert.remove(), 500);
+            }, 5000);
+        });
+    </script>
 </body>
-
 </html>

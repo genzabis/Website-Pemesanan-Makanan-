@@ -1,6 +1,0 @@
-/* Atur font untuk seluruh elemen */
-* {
-    font-family: 'DM Sans', sans-serif;
-    /* Jika ingin fallback lainnya */
-    /* font-family: 'DM Sans', 'Manrope', 'Roboto', sans-serif; */
-}
