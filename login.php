@@ -41,7 +41,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     
                     // Redirect based on role
                     if ($user['role'] === 'admin') {
-                        header('Location: admin/dashboard.php');
+                        $_SESSION['admin_id'] = $user['id'];
+                        $_SESSION['admin_name'] = $user['username'];
+                        header('Location: admin/index.php');
                     } else {
                         header('Location: pages/home.php');
                     }
@@ -76,6 +78,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     
     <style>
+        @font-face {
+            font-family: 'Japan Ramen';
+            src: url('assets/fonts/JAPAN RAMEN.otf') format('opentype');
+            font-weight: normal;
+            font-style: normal;
+        }
+        
         :root {
             --primary: #740938;
             --primary-light: #cc2b52;
@@ -85,40 +94,47 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         body {
             font-family: 'Manrope', sans-serif;
             background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            min-height: 100vh;
+            height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
         }
         
         .auth-container {
             max-width: 450px;
             width: 100%;
-            padding: 2rem;
+            padding: 1rem;
+            max-height: 100vh;
+            overflow-y: auto;
         }
         
         .auth-header {
             text-align: center;
-            margin-bottom: 2rem;
+            margin-bottom: 1.5rem;
         }
         
         .brand-name {
-            font-size: 2.5rem;
-            font-weight: 800;
+            font-family: 'Japan Ramen', cursive;
+            font-size: 3rem;
+            font-weight: normal;
             color: var(--primary);
-            margin: 1rem 0;
-            letter-spacing: 1px;
+            margin: 0.5rem 0;
+            letter-spacing: 2px;
+            text-transform: uppercase;
         }
         
         .auth-card {
             background: white;
-            padding: 2.5rem;
+            padding: 2rem;
             border-radius: 20px;
             box-shadow: 0 10px 40px rgba(0,0,0,0.1);
         }
         
         .form-control {
-            padding: 0.875rem 1rem;
+            padding: 0.75rem 1rem;
             border-radius: 12px;
             border: 2px solid #e9ecef;
             transition: all 0.3s;
@@ -132,7 +148,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .btn-primary {
             background: linear-gradient(135deg, var(--primary), var(--primary-light));
             border: none;
-            padding: 0.875rem;
+            padding: 0.75rem;
             border-radius: 12px;
             font-weight: 600;
             transition: all 0.3s;
@@ -145,7 +161,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         
         .divider {
             text-align: center;
-            margin: 1.5rem 0;
+            margin: 1rem 0;
             position: relative;
         }
         

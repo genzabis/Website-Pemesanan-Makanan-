@@ -19,19 +19,34 @@
     <link rel="stylesheet" href="assets/css/style.css">
     
     <style>
+        @font-face {
+            font-family: 'Japan Ramen';
+            src: url('assets/fonts/JAPAN RAMEN.otf') format('opentype');
+            font-weight: normal;
+            font-style: normal;
+        }
+        
         :root {
             --primary: #740938;
             --primary-light: #cc2b52;
             --secondary: #ff6b6b;
         }
         
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
         body {
             font-family: 'Manrope', sans-serif;
             overflow-x: hidden;
+            margin: 0;
         }
         
         .landing-hero {
             min-height: 100vh;
+            height: 100vh;
             background: linear-gradient(180deg, #de7c7d, #cc2b52 21.9%, #af1740 48.31%, var(--primary));
             display: flex;
             align-items: center;
@@ -39,13 +54,16 @@
             color: white;
             text-align: center;
             position: relative;
+            padding: 2rem 1rem;
+            overflow: hidden;
         }
         
         .logo-ramen {
-            width: 150px;
-            height: 150px;
+            width: 120px;
+            height: 120px;
             animation: float 3s ease-in-out infinite;
-            margin-bottom: 2rem;
+            margin-bottom: 1.5rem;
+            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.3));
         }
         
         @keyframes float {
@@ -54,64 +72,81 @@
         }
         
         .brand-title {
-            font-size: 4rem;
-            font-weight: 800;
+            font-family: 'Japan Ramen', cursive;
+            font-size: 3.5rem;
+            font-weight: normal;
             text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
-            margin-bottom: 1rem;
-            letter-spacing: 2px;
+            margin-bottom: 0.5rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            line-height: 1.2;
         }
         
         .brand-underline {
-            width: 200px;
-            height: 4px;
+            width: 150px;
+            height: 3px;
             background: white;
-            margin: 1.5rem auto;
+            margin: 1rem auto;
+            border-radius: 2px;
         }
         
         .brand-tagline {
-            font-size: 1.2rem;
+            font-size: 1.1rem;
             opacity: 0.95;
-            margin-bottom: 3rem;
+            margin-bottom: 2rem;
+            font-weight: 400;
         }
         
         .slider-dots {
             display: flex;
-            gap: 1rem;
+            gap: 0.75rem;
             justify-content: center;
-            margin: 2rem 0;
+            margin: 1.5rem 0;
         }
         
         .dot {
-            width: 12px;
-            height: 12px;
+            width: 10px;
+            height: 10px;
             border-radius: 50%;
-            background: rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.4);
             transition: all 0.3s;
             cursor: pointer;
         }
         
+        .dot:hover {
+            background: rgba(255,255,255,0.6);
+        }
+        
         .dot.active {
             background: white;
-            width: 40px;
-            border-radius: 6px;
+            width: 32px;
+            border-radius: 5px;
         }
         
         .btn-get-started {
             background: white;
             color: var(--primary);
-            padding: 1rem 3rem;
-            font-size: 1.2rem;
+            padding: 0.875rem 2.5rem;
+            font-size: 1.1rem;
             font-weight: 700;
             border-radius: 50px;
             border: none;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
             transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 1rem;
         }
         
         .btn-get-started:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 32px rgba(0,0,0,0.4);
             background: #f8f9fa;
+            color: var(--primary);
+        }
+        
+        .btn-get-started:active {
+            transform: translateY(-1px);
         }
         
         .scroll-indicator {
@@ -126,6 +161,59 @@
             0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
             40% { transform: translateX(-50%) translateY(-10px); }
             60% { transform: translateX(-50%) translateY(-5px); }
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .brand-title {
+                font-size: 2.5rem;
+                letter-spacing: 2px;
+            }
+            
+            .logo-ramen {
+                width: 100px;
+                height: 100px;
+            }
+            
+            .brand-tagline {
+                font-size: 1rem;
+            }
+            
+            .btn-get-started {
+                padding: 0.75rem 2rem;
+                font-size: 1rem;
+            }
+            
+            .brand-underline {
+                width: 120px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .brand-title {
+                font-size: 2rem;
+                letter-spacing: 1px;
+            }
+            
+            .logo-ramen {
+                width: 80px;
+                height: 80px;
+                margin-bottom: 1rem;
+            }
+            
+            .brand-tagline {
+                font-size: 0.9rem;
+                margin-bottom: 1.5rem;
+            }
+            
+            .btn-get-started {
+                padding: 0.625rem 1.75rem;
+                font-size: 0.95rem;
+            }
+            
+            .scroll-indicator {
+                bottom: 20px;
+            }
         }
     </style>
 </head>

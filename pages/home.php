@@ -32,6 +32,13 @@ $categories = ['Semua', 'Original', 'Spicy', 'Seafood', 'Vegetarian', 'Premium']
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     
     <style>
+        @font-face {
+            font-family: 'Japan Ramen';
+            src: url('../assets/fonts/JAPAN RAMEN.otf') format('opentype');
+            font-weight: normal;
+            font-style: normal;
+        }
+        
         :root {
             --primary: #740938;
             --primary-light: #cc2b52;
@@ -69,13 +76,15 @@ $categories = ['Semua', 'Original', 'Spicy', 'Seafood', 'Vegetarian', 'Premium']
         }
         
         .brand-logo {
-            font-size: 1.5rem;
-            font-weight: 800;
+            font-family: 'Japan Ramen', cursive;
+            font-size: 1.8rem;
+            font-weight: normal;
             background: linear-gradient(135deg, var(--primary), var(--primary-light));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
             white-space: nowrap;
+            letter-spacing: 1px;
         }
         
         .cart-badge {

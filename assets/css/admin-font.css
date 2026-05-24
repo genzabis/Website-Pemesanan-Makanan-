@@ -1,0 +1,14 @@
+/* Japan Ramen Font for Admin Panel */
+@font-face {
+    font-family: 'Japan Ramen';
+    src: url('../fonts/JAPAN RAMEN.otf') format('opentype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+/* Apply to all RAMENKU text in admin */
+.sidebar-header h4 {
+    font-family: 'Japan Ramen', cursive !important;
+    letter-spacing: 2px !important;
+    font-weight: normal !important;
+}

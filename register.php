@@ -87,6 +87,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     
     <style>
+        @font-face {
+            font-family: 'Japan Ramen';
+            src: url('assets/fonts/JAPAN RAMEN.otf') format('opentype');
+            font-weight: normal;
+            font-style: normal;
+        }
+        
         :root {
             --primary: #740938;
             --primary-light: #cc2b52;
@@ -113,11 +120,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         
         .brand-name {
-            font-size: 2.5rem;
-            font-weight: 800;
+            font-family: 'Japan Ramen', cursive;
+            font-size: 3rem;
+            font-weight: normal;
             color: var(--primary);
-            margin: 1rem 0;
-            letter-spacing: 1px;
+            margin: 0.5rem 0;
+            letter-spacing: 2px;
+            text-transform: uppercase;
         }
         
         .auth-card {
