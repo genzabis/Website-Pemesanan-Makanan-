@@ -660,19 +660,43 @@ $sampleMessages = [
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/js/app.js"></script>
     
     <script>
+        const { state, showToast } = window.RamenkuApp;
         const messagesArea = document.getElementById('messagesArea');
         const messageInput = document.getElementById('messageInput');
         const sendBtn = document.getElementById('sendBtn');
         const username = '<?= $username ?>';
+        const roomId = Number(new URLSearchParams(window.location.search).get('id')) || <?= (int) $roomId ?>;
+        const roomName = '<?= htmlspecialchars($roomName, ENT_QUOTES) ?>';
+        
+        const renderMessage = ({ user, message, time, isMe }) => {
+            const messageBubble = document.createElement('div');
+            messageBubble.className = `message-bubble ${isMe ? 'me' : ''}`.trim();
+            messageBubble.innerHTML = `
+                <div class="message-avatar">${String(user).charAt(0).toUpperCase()}</div>
+                <div class="message-content">
+                    <div class="message-user">${user}</div>
+                    <div class="message-text">${message}</div>
+                    <div class="message-time">${time}</div>
+                </div>
+            `;
+            messagesArea.appendChild(messageBubble);
+        };
+
+        const renderStoredMessages = () => {
+            messagesArea.querySelectorAll('.message-bubble').forEach((item) => item.remove());
+            const storedMessages = state.getChatMessages(roomId, username, roomName);
+            storedMessages.forEach(renderMessage);
+        };
         
         // Auto scroll to bottom
         const scrollToBottom = () => {
             messagesArea.scrollTop = messagesArea.scrollHeight;
         };
         
-        // Initial scroll
+        renderStoredMessages();
         scrollToBottom();
         
         // Get current time
@@ -688,20 +712,13 @@ $sampleMessages = [
             
             if (!message) return;
             
-            // Create message bubble
-            const messageBubble = document.createElement('div');
-            messageBubble.className = 'message-bubble me';
-            messageBubble.innerHTML = `
-                <div class="message-avatar">${username.charAt(0).toUpperCase()}</div>
-                <div class="message-content">
-                    <div class="message-user">${username}</div>
-                    <div class="message-text">${message}</div>
-                    <div class="message-time">${getCurrentTime()}</div>
-                </div>
-            `;
-            
-            messagesArea.appendChild(messageBubble);
+            const roomMessages = state.getChatMessages(roomId, username, roomName);
+            roomMessages.push({ user: username, message, time: getCurrentTime(), isMe: true });
+            state.saveChatMessages(roomId, roomMessages);
+            renderStoredMessages();
+
             messageInput.value = '';
+            sendBtn.disabled = true;
             scrollToBottom();
             
             // Simulate reply after 2 seconds
@@ -716,7 +733,10 @@ $sampleMessages = [
                         <div class="message-time">${getCurrentTime()}</div>
                     </div>
                 `;
-                messagesArea.appendChild(replyBubble);
+                const updatedRoomMessages = state.getChatMessages(roomId, username, roomName);
+                updatedRoomMessages.push({ user: 'Admin', message: 'Terima kasih atas pesannya! Kami akan segera membantu Anda.', time: getCurrentTime(), isMe: false });
+                state.saveChatMessages(roomId, updatedRoomMessages);
+                renderStoredMessages();
                 scrollToBottom();
             }, 2000);
         };
@@ -747,7 +767,7 @@ $sampleMessages = [
         
         // Room actions
         const muteRoom = () => {
-            const toast = showToast('Room berhasil di-mute!');
+            showToast('Room berhasil di-mute!');
             closeModal();
         };
         
@@ -779,13 +799,14 @@ $sampleMessages = [
         };
         
         // Show toast notification
-        const showToast = (message) => {
-            const toast = document.createElement('div');
-            toast.style.cssText = 'position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#27ae60;color:white;padding:12px 24px;border-radius:24px;font-size:14px;z-index:99999;box-shadow:0 4px 12px rgba(0,0,0,0.15)';
-            toast.innerHTML = `<i class="fas fa-check-circle me-2"></i>${message}`;
-            document.body.appendChild(toast);
-            setTimeout(() => toast.remove(), 2000);
-        };
+        window.sendMessage = sendMessage;
+        window.handleKeyPress = handleKeyPress;
+        window.showRoomInfo = showRoomInfo;
+        window.closeModal = closeModal;
+        window.muteRoom = muteRoom;
+        window.shareRoom = shareRoom;
+        window.searchMessages = searchMessages;
+        window.leaveRoom = leaveRoom;
         
         // Initial button state
         sendBtn.disabled = true;

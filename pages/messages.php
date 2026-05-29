@@ -8,13 +8,6 @@ if (!isLoggedIn()) {
 
 $username = getUsername();
 
-// Sample chat rooms
-$chatRooms = [
-    ['id' => 1, 'name' => 'Customer Service', 'icon' => 'headset', 'color' => '#740938', 'lastMessage' => 'Selamat datang! Ada yang bisa kami bantu?', 'time' => '10:30', 'unread' => 2, 'members' => 2],
-    ['id' => 2, 'name' => 'Promo & Diskon', 'icon' => 'tags', 'color' => '#27ae60', 'lastMessage' => 'Flash sale hari ini! Diskon 30%', 'time' => '09:15', 'unread' => 1, 'members' => 150],
-    ['id' => 3, 'name' => 'Delivery Update', 'icon' => 'truck', 'color' => '#f39c12', 'lastMessage' => 'Pesanan Anda sedang dikirim', 'time' => 'Kemarin', 'unread' => 0, 'members' => 5],
-    ['id' => 4, 'name' => 'Ramen Lovers', 'icon' => 'users', 'color' => '#e74c3c', 'lastMessage' => 'Ada yang udah coba menu baru?', 'time' => '2 hari lalu', 'unread' => 0, 'members' => 89],
-];
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -259,38 +252,7 @@ $chatRooms = [
     </header>
 
     <!-- Chat Rooms -->
-    <div class="messages-container">
-        <?php if (count($chatRooms) > 0): ?>
-            <?php foreach ($chatRooms as $room): ?>
-            <div class="message-item <?= $room['unread'] > 0 ? 'unread' : '' ?>" onclick="openChatRoom(<?= $room['id'] ?>, '<?= $room['name'] ?>')">
-                <?php if ($room['unread'] > 0): ?>
-                <span class="unread-badge"><?= $room['unread'] ?></span>
-                <?php endif; ?>
-                
-                <div class="message-avatar" style="background: <?= $room['color'] ?>;">
-                    <i class="fas fa-<?= $room['icon'] ?>"></i>
-                </div>
-                
-                <div class="message-content">
-                    <div class="message-header">
-                        <span class="message-from"><?= $room['name'] ?></span>
-                        <span class="message-time"><?= $room['time'] ?></span>
-                    </div>
-                    <div class="message-text"><?= $room['lastMessage'] ?></div>
-                    <div style="font-size: 0.7rem; color: #adb5bd; margin-top: 0.25rem;">
-                        <i class="fas fa-users" style="font-size: 0.65rem;"></i> <?= $room['members'] ?> members
-                    </div>
-                </div>
-            </div>
-            <?php endforeach; ?>
-        <?php else: ?>
-        <div class="empty-messages">
-            <i class="fas fa-comments empty-icon"></i>
-            <div class="empty-title">Belum Ada Chat Room</div>
-            <p class="empty-text">Buat room baru atau join room yang ada</p>
-        </div>
-        <?php endif; ?>
-    </div>
+    <div class="messages-container" id="messagesContainer"></div>
 
     <!-- FAB Button -->
     <button class="fab-button" onclick="startNewChat()">
@@ -323,8 +285,51 @@ $chatRooms = [
     </nav>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/js/app.js"></script>
     
     <script>
+        const { state, showToast } = window.RamenkuApp;
+        const messagesContainer = document.getElementById('messagesContainer');
+
+        const renderRooms = () => {
+            const rooms = state.getChatRooms();
+            if (!rooms.length) {
+                messagesContainer.innerHTML = `
+                    <div class="empty-messages">
+                        <i class="fas fa-comments empty-icon"></i>
+                        <div class="empty-title">Belum Ada Chat Room</div>
+                        <p class="empty-text">Buat room baru atau join room yang ada</p>
+                    </div>
+                `;
+                return;
+            }
+
+            messagesContainer.innerHTML = rooms.map((room) => `
+                <div class="message-item ${room.unread > 0 ? 'unread' : ''}" data-room-id="${room.id}" data-room-name="${encodeURIComponent(room.name)}">
+                    ${room.unread > 0 ? '<span class="unread-badge"></span>' : ''}
+                    <div class="message-avatar" style="background: ${room.color};">
+                        <i class="fas fa-${room.icon}"></i>
+                    </div>
+                    <div class="message-content">
+                        <div class="message-header">
+                            <span class="message-from">${room.name}</span>
+                            <span class="message-time">${room.time}</span>
+                        </div>
+                        <div class="message-text">${room.lastMessage}</div>
+                        <div style="font-size: 0.7rem; color: #adb5bd; margin-top: 0.25rem;">
+                            <i class="fas fa-users" style="font-size: 0.65rem;"></i> ${room.members} members
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            messagesContainer.querySelectorAll('.message-item').forEach((item) => {
+                item.addEventListener('click', () => {
+                    openChatRoom(item.dataset.roomId, decodeURIComponent(item.dataset.roomName || ''));
+                });
+            });
+        };
+
         const openChatRoom = (id, name) => {
             window.location.href = `room_chat.php?id=${id}&name=${encodeURIComponent(name)}`;
         };
@@ -332,20 +337,32 @@ $chatRooms = [
         const startNewChat = () => {
             const roomName = prompt('Nama Chat Room Baru:');
             if (roomName && roomName.trim()) {
+                const rooms = state.getChatRooms();
+                const newId = rooms.length ? Math.max(...rooms.map(room => Number(room.id) || 0)) + 1 : 1;
+                state.saveChatRooms([
+                    {
+                        id: newId,
+                        name: roomName.trim(),
+                        unread: 0,
+                        color: '#740938',
+                        icon: 'comments',
+                        time: 'Baru saja',
+                        lastMessage: 'Room baru dibuat',
+                        members: 1
+                    },
+                    ...rooms
+                ]);
                 showToast(`Room "${roomName}" berhasil dibuat!`);
+                renderRooms();
                 setTimeout(() => {
-                    openChatRoom(99, roomName);
-                }, 2000);
+                    openChatRoom(newId, roomName.trim());
+                }, 800);
             }
         };
-        
-        const showToast = (message) => {
-            const toast = document.createElement('div');
-            toast.style.cssText = 'position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#27ae60;color:white;padding:12px 24px;border-radius:24px;font-size:14px;z-index:9999;box-shadow:0 4px 12px rgba(0,0,0,0.15)';
-            toast.innerHTML = `<i class="fas fa-check-circle me-2"></i>${message}`;
-            document.body.appendChild(toast);
-            setTimeout(() => toast.remove(), 2000);
-        };
+
+        window.openChatRoom = openChatRoom;
+        window.startNewChat = startNewChat;
+        renderRooms();
     </script>
 </body>
 </html>

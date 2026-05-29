@@ -16,6 +16,7 @@ if (!isLoggedIn()) {
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/style.css">
     
     <style>
         :root {
@@ -378,20 +379,15 @@ if (!isLoggedIn()) {
     </nav>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/js/app.js"></script>
     
     <script>
-        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+        const { state, formatCurrency, showToast } = window.RamenkuApp;
+        let cart = state.getCart();
         const shippingCost = 10000;
         
-        const formatCurrency = (amount) => {
-            return new Intl.NumberFormat('id-ID', {
-                style: 'currency',
-                currency: 'IDR',
-                minimumFractionDigits: 0
-            }).format(amount);
-        };
-        
         const renderCart = () => {
+            cart = state.getCart();
             const cartItems = document.getElementById('cartItems');
             const emptyCart = document.getElementById('emptyCart');
             const cartSummary = document.getElementById('cartSummary');
@@ -408,7 +404,7 @@ if (!isLoggedIn()) {
             
             cartItems.innerHTML = cart.map(item => `
                 <div class="cart-item">
-                    <img src="../assets/images/ramen${item.id}.jpg" 
+                    <img src="../assets/images/${item.image || `ramen${item.id}.jpg`}" 
                          onerror="this.src='https://via.placeholder.com/80/740938/FFFFFF?text=R'"
                          alt="${item.name}"
                          class="item-image">
@@ -449,27 +445,26 @@ if (!isLoggedIn()) {
                 return;
             }
             
-            const item = cart.find(item => item.id === id);
-            if (item) {
-                item.quantity = newQuantity;
-                localStorage.setItem('cart', JSON.stringify(cart));
-                renderCart();
-            }
+            cart = state.getCart().map(item => Number(item.id) === Number(id)
+                ? { ...item, quantity: newQuantity }
+                : item
+            );
+            state.saveCart(cart);
+            renderCart();
         };
         
         const removeItem = (id) => {
-            cart = cart.filter(item => item.id !== id);
-            localStorage.setItem('cart', JSON.stringify(cart));
+            cart = state.getCart().filter(item => Number(item.id) !== Number(id));
+            state.saveCart(cart);
             renderCart();
-            showToast('Item dihapus');
+            showToast('Item dihapus dari keranjang');
         };
         
         const clearCart = () => {
             if (cart.length === 0) return;
             
             if (confirm('Yakin ingin mengosongkan keranjang?')) {
-                cart = [];
-                localStorage.setItem('cart', JSON.stringify(cart));
+                state.clearCart();
                 renderCart();
                 showToast('Keranjang dikosongkan');
             }
@@ -477,22 +472,19 @@ if (!isLoggedIn()) {
         
         const checkout = () => {
             if (cart.length === 0) return;
-            
-            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0) + shippingCost;
-            alert(`Checkout berhasil!\nTotal: ${formatCurrency(total)}\n\nFitur pembayaran akan segera hadir.`);
-            
-            cart = [];
-            localStorage.setItem('cart', JSON.stringify(cart));
-            renderCart();
-        };
         
-        const showToast = (message) => {
-            const toast = document.createElement('div');
-            toast.style.cssText = 'position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#27ae60;color:white;padding:12px 24px;border-radius:24px;font-size:14px;z-index:9999;box-shadow:0 4px 12px rgba(0,0,0,0.15)';
-            toast.innerHTML = `<i class="fas fa-check-circle me-2"></i>${message}`;
-            document.body.appendChild(toast);
-            setTimeout(() => toast.remove(), 2000);
+            const order = state.createOrder(cart, shippingCost);
+            renderCart();
+            showToast(`Pesanan ${order.id} berhasil dibuat!`, 'success');
+            setTimeout(() => {
+                window.location.href = 'orders.php';
+            }, 1000);
         };
+
+        window.updateQuantity = updateQuantity;
+        window.removeItem = removeItem;
+        window.clearCart = clearCart;
+        window.checkout = checkout;
         
         renderCart();
     </script>

@@ -1,0 +1,56 @@
+/* Shared public styles */
+:root {
+    --primary: #740938;
+    --primary-light: #cc2b52;
+    --secondary: #ff6b6b;
+    --bg-soft: #f8f9fa;
+    --text-main: #212529;
+    --text-muted: #6c757d;
+    --shadow-sm: 0 2px 8px rgba(0,0,0,0.08);
+    --shadow-md: 0 8px 24px rgba(0,0,0,0.12);
+    --radius-md: 16px;
+    --radius-sm: 12px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Manrope', sans-serif;
+    color: var(--text-main);
+    background: var(--bg-soft);
+}
+
+a {
+    color: var(--primary);
+}
+
+a:hover {
+    color: var(--primary-light);
+}
+
+.btn-primary,
+.btn-gradient-primary {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    border: none;
+    color: #fff;
+}
+
+.btn-primary:hover,
+.btn-gradient-primary:hover {
+    color: #fff;
+    filter: brightness(1.03);
+}
+
+.card-soft {
+    background: #fff;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    border: 0;
+}
+
+.flash-message {
+    border-radius: var(--radius-sm);
+    border: none;
+}

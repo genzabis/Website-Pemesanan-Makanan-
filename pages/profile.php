@@ -721,8 +721,33 @@ try {
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/js/app.js"></script>
     
     <script>
+        const { state, showToast } = window.RamenkuApp;
+        const profileName = document.querySelector('.profile-name');
+        const profileEmail = document.querySelector('.profile-email');
+        const profileAvatar = document.querySelector('.profile-avatar');
+
+        const applyStoredProfile = () => {
+            const profile = state.getProfile();
+            if (profile.username) {
+                profileName.textContent = profile.username;
+                profileAvatar.textContent = String(profile.username).charAt(0).toUpperCase();
+                document.getElementById('editUsername').value = profile.username;
+            }
+            if (profile.email) {
+                profileEmail.textContent = profile.email;
+                document.getElementById('editEmail').value = profile.email;
+            }
+            if (profile.phone) {
+                document.getElementById('editPhone').value = profile.phone;
+            }
+            if (profile.address) {
+                document.getElementById('editAddress').value = profile.address;
+            }
+        };
+
         const editAvatar = () => {
             showToast('Fitur upload foto akan segera hadir!', 'info');
         };
@@ -748,12 +773,10 @@ try {
                 return;
             }
             
-            // TODO: Send to server via AJAX
+            state.saveProfile({ username, email, phone, address });
+            applyStoredProfile();
             showToast('Profile berhasil diupdate!', 'success');
             bootstrap.Modal.getInstance(document.getElementById('editProfileModal')).hide();
-            
-            // Reload page after 1 second
-            setTimeout(() => location.reload(), 1000);
         };
         
         const savePassword = () => {
@@ -776,7 +799,6 @@ try {
                 return;
             }
             
-            // TODO: Send to server via AJAX
             showToast('Password berhasil diubah!', 'success');
             bootstrap.Modal.getInstance(document.getElementById('changePasswordModal')).hide();
             document.getElementById('changePasswordForm').reset();
@@ -816,27 +838,21 @@ try {
             }
         };
         
-        const showToast = (message, type = 'success') => {
-            const colors = {
-                success: '#27ae60',
-                error: '#e74c3c',
-                info: '#3498db',
-                warning: '#f39c12'
-            };
-            
-            const icons = {
-                success: 'check-circle',
-                error: 'times-circle',
-                info: 'info-circle',
-                warning: 'exclamation-circle'
-            };
-            
-            const toast = document.createElement('div');
-            toast.style.cssText = `position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:${colors[type]};color:white;padding:12px 24px;border-radius:24px;font-size:14px;z-index:99999;box-shadow:0 4px 12px rgba(0,0,0,0.2);max-width:90%;text-align:center;`;
-            toast.innerHTML = `<i class="fas fa-${icons[type]} me-2"></i>${message}`;
-            document.body.appendChild(toast);
-            setTimeout(() => toast.remove(), 3000);
-        };
+        window.editAvatar = editAvatar;
+        window.editProfile = editProfile;
+        window.changePassword = changePassword;
+        window.saveProfile = saveProfile;
+        window.savePassword = savePassword;
+        window.viewAddress = viewAddress;
+        window.viewOrders = viewOrders;
+        window.viewFavorites = viewFavorites;
+        window.viewRewards = viewRewards;
+        window.viewSettings = viewSettings;
+        window.viewHelp = viewHelp;
+        window.viewAbout = viewAbout;
+        window.logout = logout;
+
+        applyStoredProfile();
     </script>
 </body>
 </html>

@@ -10,12 +10,12 @@ $flash = getFlashMessage();
 
 // Sample products
 $products = [
-    ['id' => 1, 'name' => 'Ramen Original', 'price' => 35000, 'old_price' => 45000, 'image' => 'ramen1.jpg', 'rating' => 4.8, 'sold' => 120],
-    ['id' => 2, 'name' => 'Ramen Spicy', 'price' => 38000, 'old_price' => 48000, 'image' => 'ramen2.jpg', 'rating' => 4.9, 'sold' => 95],
-    ['id' => 3, 'name' => 'Ramen Seafood', 'price' => 42000, 'old_price' => 52000, 'image' => 'ramen3.jpg', 'rating' => 4.7, 'sold' => 150],
-    ['id' => 4, 'name' => 'Ramen Vegetarian', 'price' => 33000, 'old_price' => 43000, 'image' => 'ramen4.jpg', 'rating' => 4.6, 'sold' => 80],
-    ['id' => 5, 'name' => 'Ramen Deluxe', 'price' => 50000, 'old_price' => 60000, 'image' => 'ramen5.jpg', 'rating' => 5.0, 'sold' => 200],
-    ['id' => 6, 'name' => 'Ramen Chicken', 'price' => 36000, 'old_price' => 46000, 'image' => 'ramen6.jpg', 'rating' => 4.8, 'sold' => 110],
+    ['id' => 1, 'name' => 'Ramen Original', 'category' => 'Original', 'price' => 35000, 'old_price' => 45000, 'image' => 'ramen1.jpg', 'rating' => 4.8, 'sold' => 120],
+    ['id' => 2, 'name' => 'Ramen Spicy', 'category' => 'Spicy', 'price' => 38000, 'old_price' => 48000, 'image' => 'ramen2.jpg', 'rating' => 4.9, 'sold' => 95],
+    ['id' => 3, 'name' => 'Ramen Seafood', 'category' => 'Seafood', 'price' => 42000, 'old_price' => 52000, 'image' => 'ramen3.jpg', 'rating' => 4.7, 'sold' => 150],
+    ['id' => 4, 'name' => 'Ramen Vegetarian', 'category' => 'Vegetarian', 'price' => 33000, 'old_price' => 43000, 'image' => 'ramen4.jpg', 'rating' => 4.6, 'sold' => 80],
+    ['id' => 5, 'name' => 'Ramen Deluxe', 'category' => 'Premium', 'price' => 50000, 'old_price' => 60000, 'image' => 'ramen5.jpg', 'rating' => 5.0, 'sold' => 200],
+    ['id' => 6, 'name' => 'Ramen Chicken', 'category' => 'Original', 'price' => 36000, 'old_price' => 46000, 'image' => 'ramen6.jpg', 'rating' => 4.8, 'sold' => 110],
 ];
 
 $categories = ['Semua', 'Original', 'Spicy', 'Seafood', 'Vegetarian', 'Premium'];
@@ -30,6 +30,7 @@ $categories = ['Semua', 'Original', 'Spicy', 'Seafood', 'Vegetarian', 'Premium']
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/style.css">
     
     <style>
         @font-face {
@@ -575,6 +576,15 @@ $categories = ['Semua', 'Original', 'Spicy', 'Seafood', 'Vegetarian', 'Premium']
         </div>
     </header>
 
+    <?php if ($flash): ?>
+    <div class="container pt-3">
+        <div class="alert alert-<?= htmlspecialchars($flash['type']) ?> flash-message d-flex align-items-center" role="alert">
+            <i class="fas fa-circle-info me-2"></i>
+            <div><?= htmlspecialchars($flash['message']) ?></div>
+        </div>
+    </div>
+    <?php endif; ?>
+
     <!-- Categories -->
     <div class="category-section">
         <div class="category-scroll">
@@ -636,7 +646,7 @@ $categories = ['Semua', 'Original', 'Spicy', 'Seafood', 'Vegetarian', 'Premium']
             <?php foreach ($products as $product): 
                 $discount = round((($product['old_price'] - $product['price']) / $product['old_price']) * 100);
             ?>
-            <div class="product-card" data-name="<?= strtolower($product['name']) ?>">
+            <div class="product-card" data-name="<?= strtolower($product['name']) ?>" data-category="<?= strtolower($product['category']) ?>">
                 <div class="product-image-wrapper">
                     <?php if ($discount > 0): ?>
                     <div class="product-badge">-<?= $discount ?>%</div>
@@ -693,68 +703,59 @@ $categories = ['Semua', 'Original', 'Spicy', 'Seafood', 'Vegetarian', 'Premium']
     </nav>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/js/app.js"></script>
     
     <script>
-        let cart = JSON.parse(localStorage.getItem('cart')) || [];
-        
-        const updateCartCount = () => {
-            const count = cart.reduce((total, item) => total + item.quantity, 0);
-            document.getElementById('cartCount').textContent = count;
-        };
-        
-        const addToCart = (id, name, price) => {
-            const existingItem = cart.find(item => item.id === id);
-            
-            if (existingItem) {
-                existingItem.quantity++;
-            } else {
-                cart.push({ id, name, price, quantity: 1 });
-            }
-            
-            localStorage.setItem('cart', JSON.stringify(cart));
-            updateCartCount();
-            showToast(`${name} ditambahkan!`);
-        };
-        
-        const showToast = (message) => {
-            const toast = document.createElement('div');
-            toast.style.cssText = 'position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#27ae60;color:white;padding:12px 24px;border-radius:24px;font-size:14px;z-index:9999;box-shadow:0 4px 12px rgba(0,0,0,0.15)';
-            toast.innerHTML = `<i class="fas fa-check-circle me-2"></i>${message}`;
-            document.body.appendChild(toast);
-            setTimeout(() => toast.remove(), 2000);
-        };
-        
+        const { state, products: catalog, showToast } = window.RamenkuApp;
         const searchInput = document.getElementById('searchInput');
-        searchInput.addEventListener('input', (e) => {
-            const searchTerm = e.target.value.toLowerCase();
-            const products = document.querySelectorAll('.product-card');
-            
-            products.forEach(product => {
-                const productName = product.getAttribute('data-name');
-                product.style.display = productName.includes(searchTerm) ? 'block' : 'none';
-            });
-        });
-        
-        const filterCategory = (category) => {
-            const chips = document.querySelectorAll('.category-chip');
-            chips.forEach(chip => {
-                chip.classList.toggle('active', chip.textContent === category);
-            });
-            
-            // Filter logic here (for demo, just show all)
-            console.log('Filter:', category);
-        };
-        
-        updateCartCount();
-        
-        // Promo Carousel Auto-Scroll
+        const productCards = document.querySelectorAll('.product-card');
         const carousel = document.getElementById('promoCarousel');
         const dotsContainer = document.getElementById('promoDots');
         const banners = carousel.querySelectorAll('.promo-banner');
         let currentIndex = 0;
         let autoScrollInterval;
+        let activeCategory = 'semua';
         
-        // Generate dots
+        const updateCartCount = () => {
+            const cart = state.getCart();
+            const count = cart.reduce((total, item) => total + item.quantity, 0);
+            document.getElementById('cartCount').textContent = count;
+        };
+        
+        const applyFilters = () => {
+            const searchTerm = searchInput.value.trim().toLowerCase();
+        
+            productCards.forEach((product) => {
+                const matchesName = product.dataset.name.includes(searchTerm);
+                const matchesCategory = activeCategory === 'semua' || product.dataset.category === activeCategory;
+                product.style.display = matchesName && matchesCategory ? 'block' : 'none';
+            });
+        };
+        
+        const addToCart = (id, name, price) => {
+            const product = catalog[id] ?? { id, name, price };
+            state.addToCart(product, 1);
+            updateCartCount();
+            showToast(`${name} ditambahkan ke keranjang!`);
+        };
+
+        window.addToCart = addToCart;
+        
+        searchInput.addEventListener('input', applyFilters);
+        
+        const filterCategory = (category) => {
+            activeCategory = category.toLowerCase();
+            document.querySelectorAll('.category-chip').forEach((chip) => {
+                chip.classList.toggle('active', chip.textContent.trim() === category);
+            });
+            applyFilters();
+        };
+
+        window.filterCategory = filterCategory;
+        
+        updateCartCount();
+        applyFilters();
+        
         banners.forEach((_, index) => {
             const dot = document.createElement('div');
             dot.className = 'promo-dot' + (index === 0 ? ' active' : '');
@@ -764,73 +765,60 @@ $categories = ['Semua', 'Original', 'Spicy', 'Seafood', 'Vegetarian', 'Premium']
         
         const dots = dotsContainer.querySelectorAll('.promo-dot');
         
-        // Go to specific slide
         const goToSlide = (index) => {
             currentIndex = index;
             const banner = banners[index];
             carousel.scrollTo({
-                left: banner.offsetLeft - parseInt(getComputedStyle(carousel).paddingLeft),
+                left: banner.offsetLeft,
                 behavior: 'smooth'
             });
-            
-            // Update dots
+        
             dots.forEach((dot, i) => {
                 dot.classList.toggle('active', i === currentIndex);
             });
         };
         
-        // Next slide
         const nextSlide = () => {
             currentIndex = (currentIndex + 1) % banners.length;
             goToSlide(currentIndex);
         };
         
-        // Auto scroll every 2 seconds
         const startAutoScroll = () => {
-            autoScrollInterval = setInterval(nextSlide, 2000);
+            stopAutoScroll();
+            autoScrollInterval = setInterval(nextSlide, 3500);
         };
         
         const stopAutoScroll = () => {
             clearInterval(autoScrollInterval);
         };
         
-        // Start auto-scroll
         startAutoScroll();
-        
-        // Pause on hover
         carousel.addEventListener('mouseenter', stopAutoScroll);
         carousel.addEventListener('mouseleave', startAutoScroll);
         
-        // Touch/Swipe functionality
         let touchStartX = 0;
         let touchEndX = 0;
         
-        carousel.addEventListener('touchstart', (e) => {
+        carousel.addEventListener('touchstart', (event) => {
             stopAutoScroll();
-            touchStartX = e.changedTouches[0].screenX;
+            touchStartX = event.changedTouches[0].screenX;
         });
         
-        carousel.addEventListener('touchend', (e) => {
-            touchEndX = e.changedTouches[0].screenX;
-            handleSwipe();
-            setTimeout(startAutoScroll, 3000);
-        });
-        
-        const handleSwipe = () => {
-            const swipeThreshold = 50;
+        carousel.addEventListener('touchend', (event) => {
+            touchEndX = event.changedTouches[0].screenX;
             const diff = touchStartX - touchEndX;
-            
-            if (Math.abs(diff) > swipeThreshold) {
+        
+            if (Math.abs(diff) > 50) {
                 if (diff > 0) {
-                    // Swipe left - next slide
                     nextSlide();
                 } else {
-                    // Swipe right - previous slide
                     currentIndex = (currentIndex - 1 + banners.length) % banners.length;
                     goToSlide(currentIndex);
                 }
             }
-        };
+        
+            setTimeout(startAutoScroll, 3000);
+        });
     </script>
 </body>
 </html>
